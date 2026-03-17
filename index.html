@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>电芯分选查询</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Battery Sorting</p>
+        <h1>电芯容量分选查询</h1>
+        <p class="hero-text">调用电芯接口获取容量值，根据用户自定义分选区间，自动判断电芯等级并展示结果。</p>
+      </div>
+      <div class="hero-badge">支持自定义多级别且区间不可重叠</div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <div class="card-header">
+          <h2>接口配置</h2>
+          <p>可选择产线接口，也可直接填写自定义地址。</p>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>接口预设</span>
+            <select id="endpointPreset">
+              <option value="18">18线接口</option>
+              <option value="21">21线接口</option>
+              <option value="custom">自定义</option>
+            </select>
+          </label>
+
+          <label class="field field-span">
+            <span>接口地址</span>
+            <input id="endpointUrl" type="text" placeholder="http://172.16.9.249:8083/api/v2/FX/getBatteryListData">
+          </label>
+
+          <label class="field">
+            <span>系统编号</span>
+            <input id="systemCode" type="text" placeholder="asiekklielsikddd">
+          </label>
+
+          <label class="field">
+            <span>设备编号</span>
+            <input id="locationCode" type="text" placeholder="SORT_003">
+          </label>
+
+          <label class="field field-span">
+            <span>电芯条码</span>
+            <input id="batteryCode" type="text" placeholder="扫码后自动回车查询，例如：b0001" autofocus>
+            <small class="field-hint">适合扫码枪逐个扫描，扫码枪回车后将立即查询并显示级别。</small>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="queryButton" class="btn btn-primary" type="button">查询并判断等级</button>
+          <button id="useDemoButton" class="btn btn-secondary" type="button">填入示例数据</button>
+        </div>
+
+        <p id="requestStatus" class="status-text" aria-live="polite"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>分选级别设置</h2>
+          <p>名称和容量区间均可自定义，所有区间必须互不重叠。</p>
+        </div>
+
+        <div class="grade-toolbar">
+          <button id="addGradeButton" class="btn btn-secondary" type="button">新增级别</button>
+          <button id="saveGradesButton" class="btn btn-primary" type="button">保存设置</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="grade-table">
+            <thead>
+              <tr>
+                <th>级别名称</th>
+                <th>最小容量</th>
+                <th>最大容量</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="gradeTableBody"></tbody>
+          </table>
+        </div>
+
+        <p id="gradeValidation" class="status-text" aria-live="polite"></p>
+      </section>
+
+      <section class="card card-full">
+        <div class="card-header">
+          <h2>查询结果追溯</h2>
+          <p>每次扫码结果都会追加保存到本地浏览器，刷新页面后仍可查看。</p>
+        </div>
+
+        <div class="grade-toolbar">
+          <button id="clearHistoryButton" class="btn btn-secondary" type="button">清空本地历史</button>
+        </div>
+
+        <div id="summaryCard" class="summary-card hidden"></div>
+
+        <div class="table-wrap">
+          <table class="result-table hidden" id="resultTable">
+            <thead>
+              <tr>
+                <th>查询时间</th>
+                <th>电芯条码</th>
+                <th>状态</th>
+                <th>容量</th>
+                <th>电压</th>
+                <th>内阻</th>
+                <th>K值</th>
+                <th>分选级别</th>
+              </tr>
+            </thead>
+            <tbody id="resultTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          请扫描电芯条码，或手动输入后按回车查询。
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" aria-live="assertive"></div>
+
+  <template id="gradeRowTemplate">
+    <tr>
+      <td>
+        <input class="grade-name" type="text" placeholder="例如：A级">
+      </td>
+      <td>
+        <input class="grade-min" type="number" step="0.01" placeholder="最小值">
+      </td>
+      <td>
+        <input class="grade-max" type="number" step="0.01" placeholder="最大值">
+      </td>
+      <td>
+        <button class="btn btn-danger delete-grade-button" type="button">删除</button>
+      </td>
+    </tr>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>
